@@ -1,4 +1,4 @@
-# TaskFlow – WellBeing
+# TaskFlow 
 
 > Application de gestion d'habitudes collaboratives  
 > Module : Conception Logicielle | 2025-2026 | Pr. LABBIHI
@@ -7,12 +7,12 @@
 
 ## 👥 Équipe
 
-| Nom                   | Rôle                 |
-|-----------------------|----------------------|
-| Mohamed ayoub souihal | Models  |
-| Achraf satih          | Services             |
-| Zahra Marzoug         | Design Patterns      |
-| Elorf ibrahim         | Diagrammes UML       |
+| Nom                   | Rôle            |
+|-----------------------|-----------------|
+| Mohamed ayoub souihal | Models          |
+| Achraf satih          | Services        |
+| Zahra Marzoug         | Design Patterns |
+| Elorf ibrahim         | Diagrammes UML  | 
 
 ---
 
