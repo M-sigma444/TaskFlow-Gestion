@@ -181,7 +181,37 @@ La documentation de l'API est disponible dans `swagger.yaml`.
 | PUT | `/habitudes/{id}/assigner` | Assigner à un membre |
 | GET | `/notifications` | Liste des notifications |
 
+### Visualiser le Swagger
+Ouvrir https://editor.swagger.io
+Coller le contenu de swagger.yaml
+Visualiser l'API
 
+---
+
+## 🛠️ Technologies
+
+| Technologie | Usage |
+|-------------|-------|
+| Java 11+ | Langage principal |
+| Javadoc | Documentation technique |
+| Swagger 3.0 | Documentation API |
+| Git / GitHub | Versionnement |
+| IntelliJ IDEA | IDE |
+
+---
+
+##  Principes appliqués
+
+- ✅ **SOLID** — Single Responsibility, Open/Closed...
+- ✅ **KISS** — Keep It Simple
+- ✅ **Design Patterns** — Observer, Factory, Singleton
+- ✅ **UML** — Use Case, Classes, Séquence, Activité
+- ✅ **Javadoc** — Documentation de chaque classe
+- ✅ **Swagger** — Documentation de l'API
+
+---
+
+## 📁 Git — Branches
 
 
 
@@ -197,6 +227,8 @@ refactor: clean Administrateur
 ```
 
 ---
+
+
 
 ## 📄 Licence
 
