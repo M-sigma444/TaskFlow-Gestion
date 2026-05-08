@@ -1,0 +1,551 @@
+openapi: 3.0.0
+
+# ════════════════════════════════════════
+# INFO
+# ════════════════════════════════════════
+info:
+  title: TaskFlow – WellBeing API
+  description: API de gestion d'habitudes collaboratives
+  version: 1.0.0
+  contact:
+    name: TaskFlow Team
+
+servers:
+  - url: http://localhost:8080/api
+    description: Serveur local
+
+# ════════════════════════════════════════
+# TAGS (groupes)
+# ════════════════════════════════════════
+tags:
+  - name: Auth
+    description: Connexion et authentification
+  - name: Utilisateurs
+    description: Gestion des utilisateurs
+  - name: Programmes
+    description: Gestion des programmes
+  - name: Habitudes
+    description: Gestion des habitudes
+  - name: Notifications
+    description: Gestion des notifications
+
+# ════════════════════════════════════════
+# PATHS (Endpoints)
+# ════════════════════════════════════════
+paths:
+
+  # ── AUTH ──────────────────────────────
+  /auth/login:
+    post:
+      summary: Connexion utilisateur
+      description: Connecte un utilisateur avec email et password
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  example: sara@taskflow.ma
+                password:
+                  type: string
+                  example: pass123
+      responses:
+        '200':
+          description: Connexion reussie
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    example: eyJhbGciOiJIUzI1NiJ9...
+                  utilisateur:
+                    $ref: '#/components/schemas/Utilisateur'
+        '401':
+          description: Email ou password incorrect
+
+  # ── UTILISATEURS ──────────────────────
+  /utilisateurs:
+    get:
+      summary: Liste tous les utilisateurs
+      tags: [Utilisateurs]
+      responses:
+        '200':
+          description: Liste retournee
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Utilisateur'
+
+    post:
+      summary: Creer un utilisateur
+      description: Inscrit un nouvel utilisateur et l'abonne aux notifications
+      tags: [Utilisateurs]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UtilisateurRequest'
+      responses:
+        '201':
+          description: Utilisateur cree
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Utilisateur'
+        '400':
+          description: Donnees invalides
+
+  /utilisateurs/{id}:
+    get:
+      summary: Trouver un utilisateur par id
+      tags: [Utilisateurs]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        '200':
+          description: Utilisateur trouve
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Utilisateur'
+        '404':
+          description: Utilisateur non trouve
+
+    delete:
+      summary: Supprimer un utilisateur
+      description: Supprime l'utilisateur et le desabonne des notifications
+      tags: [Utilisateurs]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Utilisateur supprime
+        '404':
+          description: Utilisateur non trouve
+
+  # ── PROGRAMMES ────────────────────────
+  /programmes:
+    get:
+      summary: Liste tous les programmes
+      tags: [Programmes]
+      responses:
+        '200':
+          description: Liste retournee
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Programme'
+
+    post:
+      summary: Creer un programme
+      tags: [Programmes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProgrammeRequest'
+      responses:
+        '201':
+          description: Programme cree
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Programme'
+
+  /programmes/{id}:
+    get:
+      summary: Trouver un programme par id
+      tags: [Programmes]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Programme trouve
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Programme'
+        '404':
+          description: Programme non trouve
+
+    delete:
+      summary: Supprimer un programme
+      tags: [Programmes]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Programme supprime
+
+  /programmes/{id}/membres:
+    post:
+      summary: Ajouter un membre au programme
+      description: >
+        Ajoute un membre au programme.
+        Verifie la limite max via AppConfig (Singleton).
+        Limite par defaut 10 membres.
+      tags: [Programmes]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [utilisateurId]
+              properties:
+                utilisateurId:
+                  type: integer
+                  example: 2
+      responses:
+        '200':
+          description: Membre ajoute avec succes
+        '400':
+          description: Limite de membres atteinte (max 10)
+        '404':
+          description: Programme ou utilisateur non trouve
+
+  # ── HABITUDES ─────────────────────────
+  /habitudes:
+    get:
+      summary: Liste les habitudes avec filtres
+      description: Filtre par etat, type ou utilisateur
+      tags: [Habitudes]
+      parameters:
+        - name: etat
+          in: query
+          schema:
+            type: string
+            enum: [A_FAIRE, EN_COURS, TERMINEE]
+          example: EN_COURS
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [SPORT, LECTURE, NUTRITION, SOMMEIL]
+          example: SPORT
+        - name: utilisateurId
+          in: query
+          schema:
+            type: integer
+          example: 1
+      responses:
+        '200':
+          description: Liste retournee
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Habitude'
+
+    post:
+      summary: Creer une habitude
+      description: >
+        Cree une habitude via HabitFactory (Pattern Factory).
+        Genere automatiquement un id unique et une description
+        selon le type.
+      tags: [Habitudes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HabitudeRequest'
+      responses:
+        '201':
+          description: Habitude creee
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Habitude'
+        '400':
+          description: Donnees invalides
+
+  /habitudes/{id}:
+    get:
+      summary: Trouver une habitude par id
+      tags: [Habitudes]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Habitude trouvee
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Habitude'
+        '404':
+          description: Habitude non trouvee
+
+    delete:
+      summary: Supprimer une habitude
+      tags: [Habitudes]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Habitude supprimee
+
+  /habitudes/{id}/etat:
+    put:
+      summary: Changer l'etat d'une habitude
+      description: >
+        Change l'etat de A_FAIRE vers EN_COURS vers TERMINEE.
+        Si TERMINEE, une notification est envoyee automatiquement
+        via le pattern Observer.
+      tags: [Habitudes]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [etat]
+              properties:
+                etat:
+                  type: string
+                  enum: [A_FAIRE, EN_COURS, TERMINEE]
+                  example: EN_COURS
+      responses:
+        '200':
+          description: Etat modifie
+        '404':
+          description: Habitude non trouvee
+
+  /habitudes/{id}/assigner:
+    put:
+      summary: Assigner une habitude a un membre
+      description: >
+        Assigne l'habitude a un utilisateur.
+        Declenche automatiquement une notification
+        via le pattern Observer (NotificationService).
+      tags: [Habitudes]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [utilisateurId]
+              properties:
+                utilisateurId:
+                  type: integer
+                  example: 2
+      responses:
+        '200':
+          description: Habitude assignee + notification envoyee
+        '404':
+          description: Habitude ou utilisateur non trouve
+
+  # ── NOTIFICATIONS ─────────────────────
+  /notifications:
+    get:
+      summary: Liste les notifications d'un utilisateur
+      tags: [Notifications]
+      parameters:
+        - name: utilisateurId
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        '200':
+          description: Liste retournee
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notification'
+
+# ════════════════════════════════════════
+# COMPONENTS (Schemas)
+# ════════════════════════════════════════
+components:
+  schemas:
+
+    # ── Utilisateur ───────────────────────
+    Utilisateur:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nomUtilisateurs:
+          type: string
+          example: Sara
+        email:
+          type: string
+          example: sara@taskflow.ma
+        role:
+          type: string
+          enum: [ADMIN, MEMBRE]
+          example: MEMBRE
+
+    UtilisateurRequest:
+      type: object
+      required: [nomUtilisateurs, email, password, role]
+      properties:
+        nomUtilisateurs:
+          type: string
+          example: Sara
+        email:
+          type: string
+          example: sara@taskflow.ma
+        password:
+          type: string
+          example: pass123
+        role:
+          type: string
+          enum: [ADMIN, MEMBRE]
+          example: MEMBRE
+
+    # ── Programme ─────────────────────────
+    Programme:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nomProgramme:
+          type: string
+          example: Bien-etre 2026
+        descriptionProgramme:
+          type: string
+          example: Objectifs sante
+        membres:
+          type: array
+          items:
+            $ref: '#/components/schemas/Utilisateur'
+
+    ProgrammeRequest:
+      type: object
+      required: [nomProgramme, descriptionProgramme]
+      properties:
+        nomProgramme:
+          type: string
+          example: Bien-etre 2026
+        descriptionProgramme:
+          type: string
+          example: Objectifs sante
+
+    # ── Habitude ──────────────────────────
+    Habitude:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 101
+        titreHabitude:
+          type: string
+          example: Marche 30min
+        descriptionDeHabitude:
+          type: string
+          example: Activite physique - Marche 30min
+        typeHabitude:
+          type: string
+          enum: [SPORT, LECTURE, NUTRITION, SOMMEIL]
+          example: SPORT
+        etatHabitude:
+          type: string
+          enum: [A_FAIRE, EN_COURS, TERMINEE]
+          example: A_FAIRE
+        date:
+          type: string
+          format: date
+          example: 2026-05-10
+        assigneA:
+          $ref: '#/components/schemas/Utilisateur'
+
+    HabitudeRequest:
+      type: object
+      required: [titreHabitude, typeHabitude, date]
+      properties:
+        titreHabitude:
+          type: string
+          example: Marche 30min
+        typeHabitude:
+          type: string
+          enum: [SPORT, LECTURE, NUTRITION, SOMMEIL]
+          example: SPORT
+        date:
+          type: string
+          format: date
+          example: 2026-05-10
+
+    # ── Notification ──────────────────────
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        typeNotification:
+          type: string
+          example: ASSIGNATION
+        message:
+          type: string
+          example: Habitude Marche 30min assignee a Sara
+        date:
+          type: string
+          format: date-time
+          example: 2026-05-07T10:30:00Z
+        destinataire:
+          $ref: '#/components/schemas/Utilisateur'
