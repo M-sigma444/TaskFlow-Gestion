@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"models"},{"l":"patterns.factory"},{"l":"patterns.observer"},{"l":"patterns.singleton"},{"l":"services"},{"l":"utils"}];updateSearchResults();
