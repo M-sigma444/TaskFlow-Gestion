@@ -133,10 +133,11 @@ Utilisée pour dbUrl, maxMembres, version.
 |-----------|---------|
 | Cas d'utilisation | `docs/diagrammes/use_case.png` |
 | Classes | `docs/diagrammes/class_diagram.png` |
-| Séquence — Créer habitude | `docs/diagrammes/sequence_creer_habitude.png` |
-| Séquence — Notification | `docs/diagrammes/sequence_notification.png` |
-| Activité — Cycle habitude | `docs/diagrammes/activite_cycle_habitude.png` |
+| Séquence — Créer habitude | `docs/diagrammes/sequence_user.png` |
+| Séquence — Notification | `docs/diagrammes/sequence_admin.png` |
+| Activité — Cycle habitude | `docs/diagrammes/activite_inscription.png` |
 | Activité — Connexion | `docs/diagrammes/activite_connexion.png` |
+
 
 ---
 
