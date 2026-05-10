@@ -11,8 +11,8 @@
 |-----------------------|-----------------|
 | Mohamed ayoub souihal | Models          |
 | Achraf satih          | Services        |
-| Zahra Marzoug         | Design Patterns |
-| Elorf ibrahim         | Diagrammes UML  | 
+| Zahra Marzoug         | Diagrammes UML |
+| Elorf ibrahim         | Design Patterns  | 
 
 ---
 
@@ -158,8 +158,8 @@ Visualiser l'API
 ## 🛠️ Technologies
 
 | Technologie | Usage |
-|-------------|-------|
-| Java 11+ | Langage principal |
+|-------------|--|
+| Java 11+ |	Langage principal  |
 | Javadoc | Documentation technique |
 | Swagger 3.0 | Documentation API |
 | Git / GitHub | Versionnement |

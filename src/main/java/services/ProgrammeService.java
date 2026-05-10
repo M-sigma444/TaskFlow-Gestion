@@ -5,7 +5,7 @@ import patterns.singleton.AppConfig;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ProgrammeService {
+public class  ProgrammeService {
 
     private List<Programme> programmes = new ArrayList<>();
 
