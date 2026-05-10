@@ -1,8 +1,6 @@
 package patterns.observer;
-
 import java.util.ArrayList;
 import java.util.List;
-
 public class NotificationService implements Observable {
 
     private List<Observer> observers = new ArrayList<>();
@@ -30,6 +28,5 @@ public class NotificationService implements Observable {
         for (Observer o : observers)
             o.update(message);
     }
-
     public int getNombreAbonnes() { return observers.size(); }
 }
