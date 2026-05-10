@@ -11,8 +11,8 @@
 |-----------------------|-----------------|
 | Mohamed ayoub souihal | Models          |
 | Achraf satih          | Services        |
-| Zahra Marzoug         | Design Patterns |
-| Elorf ibrahim         | Diagrammes UML  | 
+| Zahra Marzoug         | Diagrammes UML  |
+| Elorf ibrahim         | Design Patterns | 
 
 ---
 
