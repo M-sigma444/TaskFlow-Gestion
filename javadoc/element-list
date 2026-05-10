@@ -1,0 +1,6 @@
+models
+patterns.factory
+patterns.observer
+patterns.singleton
+services
+utils
